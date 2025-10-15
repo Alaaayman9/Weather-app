@@ -1,0 +1,79 @@
+<div class="weather-container">
+
+  <div class="search-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="city" 
+        placeholder="Enter city name..."
+        (keyup.enter)="getWeather()"
+        class="search-input">
+      <button (click)="getWeather()" class="search-btn">
+        🔍 Search
+      </button>
+      <button (click)="getCurrentLocation()" class="location-btn">
+        📍 My Location
+      </button>
+    </div>
+  </div>
+
+ 
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading weather data...</p>
+  </div>
+
+
+  <div *ngIf="error && !loading" class="error">
+    {{ error }}
+  </div>
+
+
+  <div *ngIf="weatherData && !loading" class="current-weather">
+    <div class="weather-card main-card">
+      <div class="location">
+        <h2>{{ weatherData.name }}, {{ weatherData.sys.country }}</h2>
+      </div>
+      
+      <div class="weather-main">
+        <div class="temperature">
+          <h1>{{ weatherData.main.temp | number:'1.0-0' }}°C</h1>
+          <p>Feels like {{ weatherData.main.feels_like | number:'1.0-0' }}°C</p>
+        </div>
+        
+        <div class="weather-icon">
+          <img [src]="getWeatherIcon(weatherData.weather[0].icon)" [alt]="weatherData.weather[0].description">
+          <p class="weather-description">{{ weatherData.weather[0].description }}</p>
+        </div>
+      </div>
+
+      <div class="weather-details">
+        <div class="detail-item">
+          <span class="label">Humidity</span>
+          <span class="value">{{ weatherData.main.humidity }}%</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Wind</span>
+          <span class="value">{{ weatherData.wind.speed }} m/s</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Pressure</span>
+          <span class="value">{{ weatherData.main.pressure }} hPa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div *ngIf="forecastData && !loading" class="forecast-section">
+    <h3>5-Day Forecast</h3>
+    <div class="forecast-cards">
+      <div *ngFor="let day of forecastData.list.slice(0, 5)" class="forecast-card">
+        <p class="day">{{ getDayName(day.dt_txt) }}</p>
+        <img [src]="getWeatherIcon(day.weather[0].icon)" [alt]="day.weather[0].main">
+        <p class="temp">{{ day.main.temp | number:'1.0-0' }}°C</p>
+        <p class="condition">{{ day.weather[0].main }}</p>
+      </div>
+    </div>
+  </div>
+</div>
